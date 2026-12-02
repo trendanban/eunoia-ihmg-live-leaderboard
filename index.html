@@ -179,6 +179,7 @@ th{color:#ffc9b0;font-weight:500}td.n,th.n{text-align:right;font-variant-numeric
 .icons .gbtn{padding:8px 16px;font-size:15px;border-radius:12px;display:inline-block}
 .icons .clr{display:block;margin:8px auto 0;background:none;border:0;color:#ffc9b0;cursor:pointer;font:inherit;font-size:14px;text-decoration:underline}
 .adj{margin-top:8px;text-align:left}.adj label{display:block;font-size:12px;color:#ffc9b0;margin-top:6px}.adj input{width:100%;accent-color:#ff7a66}
+.rcode{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-size:46px;font-weight:800;letter-spacing:9px;color:var(--gold);margin:2px 0 4px}
 .hintp{color:#ffc9b0;margin:14px 0 0;font-size:15px}
 .card.danger{border-color:rgba(255,120,110,.45)}
 .card p{margin:0 0 16px;color:var(--cream)}
@@ -293,6 +294,11 @@ th{color:#ffc9b0;font-weight:500}td.n,th.n{text-align:right;font-variant-numeric
   <div class="dhead"><h1>Score desk</h1><button class="gbtn" id="openDisplay">Open display</button></div>
   <p class="dnote">Keep this page on a second device or a window you are not sharing. The display never shows it.</p>
 
+  <section class="card"><h2>Room sync</h2>
+    <p class="hintp" style="margin:0 0 14px">Link this desk with a desk on another device. Create a room here, then join it with the same code on the other device. Each device's display follows the desk open in the same browser.</p>
+    <div id="syncBox"></div>
+  </section>
+
   <section class="card"><h2>Add points</h2>
     <div id="prows"></div>
     <div class="noterow"><input type="text" id="note" placeholder="Note (optional), for example Round 3"><button class="cbtn" id="addAll">Add to totals</button></div>
@@ -348,12 +354,12 @@ function load(){
 
 try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.scores)s={game:o.game,g1during:o.g1during,combined:o.combined,scores:o.scores,icons:o.icons||{},log:[]}}if(s&&s.scores)state=Object.assign(blank(),s);state.leadMsg=state.leadMsg||{};state.iconPos=state.iconPos||{};try{const bk=JSON.parse(localStorage.getItem(MSG));if(bk)for(const k in bk){if(![].concat(state.leadMsg[k]||[]).some(t=>String(t).trim()))state.leadMsg[k]=bk[k]}}catch(e){}for(const k in state.leadMsg)state.leadMsg[k]=[].concat(state.leadMsg[k])}catch(e){}}
 let bc=null;try{bc=new BroadcastChannel(KEY)}catch(e){}
-function save(){
+function persist(){
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   try{localStorage.setItem(MSG,JSON.stringify(state.leadMsg))}catch(e){}
   try{bc&&bc.postMessage(state)}catch(e){}
-  render();
 }
+function save(){stamp();persist();render();publish()}
 if(bc)bc.onmessage=e=>{state=Object.assign(blank(),e.data);render()};
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
 load();
@@ -363,6 +369,98 @@ document.body.classList.add(isDisplay?'display':'desk-mode');
 window.addEventListener('hashchange',()=>location.reload());
 const $=s=>document.querySelector(s);
 const tileHTML=(h,ic)=>{const custom=!!ic;if(!custom)ic='icons/'+h.name+'.png';const p=custom?((state.iconPos||{})[h.id]||{}):{};return `<img src="${ic}" alt="" style="transform:translate(${p.x||0}%,${p.y||0}%) scale(${(p.z||100)/100})" onerror="this.onerror=null;this.parentNode&&(this.parentNode.textContent='${h.letter}')">`};
+
+/* ---------- room sync: desk <-> desk through the free ntfy.sh relay ---------- */
+const RK='ihmg.room',DEV=Math.random().toString(36).slice(2,8),RELAY='https://ntfy.sh/';
+const coreOf=()=>({game:state.game,g1during:state.g1during,combined:state.combined,scores:state.scores,log:state.log});
+const msgOf=()=>({leadMsg:state.leadMsg,iconPos:state.iconPos});
+let lastA=JSON.stringify(coreOf()),lastB=JSON.stringify(msgOf()),pend={a:false,b:false},room='',es=null,pubT=0,syncSt='',force=false;
+try{room=localStorage.getItem(RK)||''}catch(e){}
+const topic=()=>'ihmgsb-'+room.toLowerCase();
+const sz=o=>new TextEncoder().encode(JSON.stringify(o)).length;
+function stamp(){const a=JSON.stringify(coreOf()),b=JSON.stringify(msgOf());if(a!==lastA){lastA=a;state.ta=Date.now();pend.a=true}if(b!==lastB){lastB=b;state.tb=Date.now();pend.b=true}}
+function pack(k){
+  if(k==='a'){const o=Object.assign({k,d:DEV,t:state.ta||0},coreOf());o.log=state.log.slice();while(sz(o)>3800&&o.log.length)o.log.pop();return o}
+  const lm={};for(const h in state.leadMsg)lm[h]=state.leadMsg[h].slice();
+  const o={k,d:DEV,t:state.tb||0,leadMsg:lm,iconPos:state.iconPos};
+  while(sz(o)>3800){let w=null;for(const h in lm)if(lm[h].length&&(!w||lm[h].length>lm[w].length))w=h;if(!w)break;lm[w].pop()}
+  return o;
+}
+const clock=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+function setSt(t){syncSt=t;const e=document.getElementById('syncSt');if(e)e.textContent=t}
+function publish(){
+  if(!room||isDisplay||!(pend.a||pend.b))return;
+  clearTimeout(pubT);pubT=setTimeout(async()=>{
+    const ks=['a','b'].filter(k=>pend[k]);ks.forEach(k=>pend[k]=false);
+    try{for(const k of ks){const r=await fetch(RELAY+topic(),{method:'POST',body:JSON.stringify(pack(k))});if(!r.ok)throw 0}setSt('Synced at '+clock())}
+    catch(e){ks.forEach(k=>pend[k]=true);setSt('Offline, retrying…');pubT=setTimeout(publish,6000)}
+  },500);
+}
+function applyRemote(p,f){
+  if(!p||!p.k)return;
+  const key=p.k==='a'?'ta':'tb';
+  if(!f&&(p.t||0)<=(state[key]||0))return;
+  if(p.k==='a'){
+    if(!p.scores||!HOUSES.every(h=>Array.isArray(p.scores[h.id])))return;
+    state.game=p.game;state.g1during=!!p.g1during;state.combined=!!p.combined;state.scores=p.scores;state.log=p.log||[];lastA=JSON.stringify(coreOf());
+  }else{
+    state.leadMsg=p.leadMsg||{};for(const h in state.leadMsg)state.leadMsg[h]=[].concat(state.leadMsg[h]);
+    state.iconPos=p.iconPos||{};lastB=JSON.stringify(msgOf());
+  }
+  state[key]=p.t||0;
+  persist();render();
+  if(p.k==='b'&&!isDisplay)buildLeads();
+  setSt('Updated from the other desk at '+clock());
+}
+async function pull(){
+  try{
+    const r=await fetch(RELAY+topic()+'/json?poll=1&since=all');if(!r.ok)throw 0;
+    const best={};
+    (await r.text()).split('\n').forEach(l=>{try{const m=JSON.parse(l);if(m.event!=='message')return;const p=JSON.parse(m.message);if(p&&p.k&&(!best[p.k]||(p.t||0)>(best[p.k].t||0)))best[p.k]=p}catch(e){}});
+    ['a','b'].forEach(k=>{
+      const p=best[k],lt=(k==='a'?state.ta:state.tb)||0;
+      if(!p)pend[k]=true;
+      else if(force||p.d!==DEV&&(p.t||0)>lt)applyRemote(p,force);
+      else if(lt>(p.t||0))pend[k]=true;
+    });
+    force=false;publish();if(!/^(Updated|Synced)/.test(syncSt))setSt('Connected');
+  }catch(e){setSt('Offline, retrying…')}
+}
+function disconnect(){if(es){es.close();es=null}}
+function connect(){
+  disconnect();if(!room)return;setSt('Connecting…');
+  es=new EventSource(RELAY+topic()+'/sse');
+  es.onopen=()=>pull();
+  es.onerror=()=>setSt('Offline, retrying…');
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event&&m.event!=='message')return;const p=JSON.parse(m.message);if(p&&p.k&&p.d!==DEV)applyRemote(p,false)}catch(x){}};
+}
+const saveRoom=()=>{try{room?localStorage.setItem(RK,room):localStorage.removeItem(RK)}catch(e){}};
+function newRoom(){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
+  room=c;saveRoom();state.ta=state.tb=Date.now();pend.a=pend.b=true;persist();connect();publish();syncUI();
+}
+function joinRoom(code){
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4){toast('Enter the room code');return}
+  const dirty=HOUSES.some(h=>state.scores[h.id].some(v=>v))||state.log.length;
+  if(dirty&&!confirm("Joining a room replaces the scores on this device with the room's scores. Continue?"))return;
+  room=code;saveRoom();force=true;connect();syncUI();
+}
+function leaveRoom(){room='';saveRoom();disconnect();pend.a=pend.b=false;setSt('');syncUI()}
+function syncUI(){
+  const b=document.getElementById('syncBox');if(!b)return;
+  b.innerHTML=room
+    ?`<div class="rcode">${room}</div><div class="hintp" id="syncSt" style="margin:0 0 14px">${syncSt||'Connecting…'}</div><div class="fix"><button class="gbtn" data-r="copy">Copy code</button><button class="ghostred" data-r="leave">Leave room</button></div>`
+    :`<div class="fix"><button class="cbtn" data-r="new">Create room</button><input type="text" id="rIn" placeholder="Room code" maxlength="8" autocapitalize="characters" style="max-width:200px;text-transform:uppercase"><button class="gbtn" data-r="join">Join</button></div>`;
+}
+function initSync(){
+  const b=document.getElementById('syncBox');
+  b.onclick=e=>{const a=e.target.closest('[data-r]');if(!a)return;const r=a.dataset.r;
+    if(r==='new')newRoom();else if(r==='join')joinRoom(document.getElementById('rIn').value);else if(r==='leave')leaveRoom();
+    else if(r==='copy'&&navigator.clipboard)navigator.clipboard.writeText(room).then(()=>toast('Code copied'),()=>{})};
+  b.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='rIn')joinRoom(e.target.value)};
+  syncUI();if(room)connect();
+}
 
 /* ---------- scores / ranking ---------- */
 function shown(){
@@ -790,7 +888,7 @@ if(isDisplay){
   let idle;addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3000)});
 }else{
   document.title='IHMG Score Desk';
-  buildDesk();render();
+  buildDesk();render();initSync();
 }
 })();
 </script>
