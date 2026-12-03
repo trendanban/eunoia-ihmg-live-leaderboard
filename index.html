@@ -9,11 +9,11 @@
 <style>
 :root{
   --font:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;
-  --deep:#03212f; --mid:#0a566a; --top:#1b8a9a;
+  --deep:#071a3d; --mid:#134a8e; --top:#2a7fd0;
   --coral:#ff7a66; --cream:#fff4e8; --peach:#ffd3b8; --gold:#ffd45c;
   /* ---- position knobs: tweak these ---- */
   --crown-x:-9px; --crown-y:-24px; --crown-tilt:-38deg;   /* crown, relative to the top-left of the leader row */
-  --shell-x:16px; --shell-y:26px;   /* title shell: gap after the "d", and height from the top of the title */
+  --shell-x:14px; --shell-y:22px;   /* banner shells: gap from each end, and height from the top of the banner */
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -22,7 +22,7 @@ button,input,select{font:inherit}
 [hidden]{display:none!important}
 
 /* ======================= DISPLAY ======================= */
-body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#0e6577 22%,var(--mid) 45%,#06374a 72%,var(--deep) 100%)}
+body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#1b62ad 22%,var(--mid) 45%,#0c2f66 72%,var(--deep) 100%)}
 .display #desk{display:none}
 #display{display:none}
 .display #display{display:block}
@@ -35,17 +35,11 @@ body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#0e
 #sea{position:fixed;left:0;bottom:0;width:100vw;height:100vh;pointer-events:none}
 #stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;z-index:2}
 #animals,#particles{position:absolute;inset:0;pointer-events:none}
-#title{position:absolute;left:0;right:0;top:22px;text-align:center;font-weight:700;font-size:92px;line-height:1;letter-spacing:-1px;z-index:5}
-#title .tt{position:relative;display:inline-block;filter:drop-shadow(0 5px 18px rgba(255,100,90,.35)) drop-shadow(0 3px 0 rgba(110,20,40,.28))}
-#title .txt{display:inline-block;color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;padding:0 4px 6px;background-image:linear-gradient(95deg,#ff5e7a 0%,#ff7a66 24%,#ffa07a 46%,#ffc4aa 62%,#ff8a70 82%,#ff6f91 100%);background-size:220% 100%;animation:titleflow 9s ease-in-out infinite alternate}
-@keyframes titleflow{from{background-position:0 0}to{background-position:100% 0}}
-#title .shell.l{left:auto;right:calc(100% + var(--shell-x));transform:scaleX(-1) rotate(-8deg)}
-#title .shell{position:absolute;top:var(--shell-y);left:calc(100% + var(--shell-x));width:50px;height:44px;transform:rotate(-8deg);pointer-events:none;overflow:visible}
 #mode{position:absolute;left:0;right:0;top:124px;text-align:center;z-index:5}
-#mode span{display:inline-block;padding:6px 30px;border-radius:999px;font-size:28px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--peach);text-shadow:0 2px 12px rgba(3,33,47,.6)}
+#mode span{display:inline-block;padding:6px 30px;border-radius:999px;font-size:28px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--peach);text-shadow:0 2px 12px rgba(7,26,61,.6)}
 #rows{position:absolute;left:210px;top:196px;width:1500px;height:690px;z-index:4}
 .row{position:absolute;left:0;top:0;width:1500px;height:124px;border-radius:62px;
-  background:linear-gradient(90deg,rgba(4,36,52,.74),rgba(8,72,90,.55));
+  background:linear-gradient(90deg,rgba(8,28,66,.74),rgba(20,62,128,.55));
   border:3px solid rgba(255,255,255,.13);box-shadow:0 12px 34px rgba(0,15,25,.2);
   transition:transform .9s cubic-bezier(.3,1.2,.4,1),border-color .5s,box-shadow .5s}
 .row.first{border-color:#ffd45c;box-shadow:0 0 0 1px rgba(255,212,92,.55),0 0 30px rgba(255,212,92,.6),0 0 90px rgba(255,212,92,.28),0 12px 34px rgba(0,15,25,.2)}
@@ -78,15 +72,15 @@ body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#0e
 .cf{position:absolute;z-index:11;pointer-events:none;border-radius:50%;background:var(--c);box-shadow:0 0 8px rgba(255,212,92,.9);opacity:0;animation:cf var(--t) ease-out forwards}
 .cf.star{border-radius:0;background:#fff2b0;box-shadow:none;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #ffd45c)}
 @keyframes cf{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}}
-#lead{position:absolute;overflow:hidden;right:34px;top:24px;max-width:520px;z-index:7;display:flex;align-items:center;gap:18px;padding:14px 44px 20px 16px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#2a2d1c,#171a22);background:linear-gradient(90deg,color-mix(in srgb,var(--hc,#ffd45c) 36%,#0e151b) 0%,#171a22 72%,#14171f 100%);border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translateX(130%);pointer-events:none}
-#lead.show{animation:leadIn .55s cubic-bezier(.2,.9,.3,1) forwards}
-#lead.out{animation:leadOut .45s cubic-bezier(.5,0,.8,.4) forwards}
-@keyframes leadIn{from{opacity:0;transform:translateX(130%)}to{opacity:1;transform:none}}
-@keyframes leadOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(130%)}}
-#lead .ltx{display:flex;flex-direction:column;gap:3px;min-width:0}
-#lead .ln{font-size:30px;font-weight:700;line-height:1.1}
-#lead .lm{font-size:25px;font-weight:400;line-height:1.2;color:#e6ebf1;white-space:normal}
-#lead .lbar{position:absolute;left:34px;right:34px;bottom:0;height:5px;border-radius:3px 3px 0 0;background:var(--hc,#ffd45c);box-shadow:0 0 12px var(--hc,#ffd45c);transform-origin:left center;transform:scaleX(1)}
+#lead{position:absolute;left:50%;top:10px;width:max-content;height:112px;z-index:12;display:flex;align-items:center;gap:24px;padding:0 54px 0 12px;border-radius:999px;color:#fff;background:#171a22;background:linear-gradient(90deg,color-mix(in srgb,var(--hc,#ffd45c) 42%,#10151f),color-mix(in srgb,var(--hc,#ffd45c) 66%,#10151f));border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,-180px);pointer-events:none}
+#lead.show{animation:leadIn .8s cubic-bezier(.2,.9,.3,1) forwards}
+#lead.out{animation:leadOut .6s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes leadIn{from{opacity:0;transform:translate(-50%,-180px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes leadOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-180px)}}
+#lead .lm{font-family:var(--font);font-size:68px;font-weight:600;line-height:1.1;white-space:nowrap}
+#lead .shell{position:absolute;top:var(--shell-y);left:calc(100% + var(--shell-x));width:76px;height:66px;transform:rotate(-8deg);overflow:visible}
+#lead .shell.l{left:auto;right:calc(100% + var(--shell-x));transform:scaleX(-1) rotate(-8deg)}
+#lead .lbar{position:absolute;left:56px;right:56px;bottom:0;height:6px;border-radius:3px 3px 0 0;background:var(--hc,#ffd45c);box-shadow:0 0 12px var(--hc,#ffd45c);transform-origin:left center;transform:scaleX(1)}
 #lead.show .lbar{animation:lbar 5s linear forwards}
 #lead.out .lbar{animation:none;transform:scaleX(0)}
 @keyframes lbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -95,7 +89,7 @@ body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#0e
 .lsheen::after{display:none}
 @keyframes lsweep{0%{left:-40%;opacity:1}100%{left:125%;opacity:1}}
 @keyframes lwash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-#lead .lt{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+#lead .lt{flex:none;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:700;overflow:hidden}
 #lead .lt img{width:100%;height:100%;object-fit:cover}
 /* floating things */
 .swim{position:absolute;left:0;will-change:transform}
@@ -129,13 +123,13 @@ body.display{overflow:hidden;background:linear-gradient(180deg,var(--top) 0%,#0e
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.82)}}
 
 /* ======================= DESK ======================= */
-body.desk-mode{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:linear-gradient(180deg,#1b8a9a 0%,#0e6577 14%,#0a566a 32%,#06374a 64%,#03212f 100%) fixed;min-height:100%;color:var(--cream)}
+body.desk-mode{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:linear-gradient(180deg,#2a7fd0 0%,#1b62ad 14%,#134a8e 32%,#0c2f66 64%,#071a3d 100%) fixed;min-height:100%;color:var(--cream)}
 #desk{display:none;max-width:1040px;margin:0 auto;padding:40px 20px 80px}
 .desk-mode #desk{display:block}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .dhead h1{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-size:42px;font-weight:700;margin:0}
 .dnote{color:#ffc9b0;margin:22px 0 40px;font-size:17px}
-.card{background:linear-gradient(180deg,rgba(6,52,68,.82),rgba(3,36,50,.86));border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px 20px 22px;margin-bottom:20px;box-shadow:0 14px 40px rgba(0,15,25,.18)}
+.card{background:linear-gradient(180deg,rgba(14,42,92,.82),rgba(8,28,68,.86));border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px 20px 22px;margin-bottom:20px;box-shadow:0 14px 40px rgba(0,15,25,.18)}
 .card h2{font-family:'Bricolage Grotesque','DM Sans',sans-serif;font-size:25px;font-weight:700;margin:0 0 14px}
 .gbtn,.cbtn,.ghostred{font-family:inherit;font-weight:700;font-size:17px;border-radius:14px;padding:13px 20px;cursor:pointer;transition:transform .08s,filter .15s;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:var(--cream)}
 .gbtn:hover{filter:brightness(1.2)}.gbtn:active,.cbtn:active,.ghostred:active{transform:scale(.97)}
@@ -147,7 +141,7 @@ body.desk-mode{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:
 .prow .t,.icons .t{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;overflow:hidden;flex:none}
 .prow .t img,.icons .t img{width:100%;height:100%;object-fit:cover}
 .prow .who{flex:1;line-height:1.25}.prow .who b{font-size:20px;display:block}.prow .who small{display:block;color:#ffc9b0;font-size:14px}.prow .who .pv{font-size:15px;font-weight:700;margin-top:3px;min-height:20px;font-variant-numeric:tabular-nums}.pv.up{color:#ffd45c;text-shadow:0 0 12px rgba(255,212,92,.35)}.pv.down{color:#ff9d88}
-.card input[type=number],.card input[type=text],.card select{font-family:inherit;font-size:17px;background:rgba(1,18,26,.75);border:1px solid rgba(255,255,255,.22);color:var(--cream);border-radius:14px;padding:14px 16px;outline:none}
+.card input[type=number],.card input[type=text],.card select{font-family:inherit;font-size:17px;background:rgba(4,13,36,.75);border:1px solid rgba(255,255,255,.22);color:var(--cream);border-radius:14px;padding:14px 16px;outline:none}
 .card input:focus,.card select:focus{border-color:#ff7a66}
 .prow input{width:170px}
 .noterow{display:flex;gap:12px;margin-top:22px}.noterow input{flex:1}
@@ -183,7 +177,7 @@ th{color:#ffc9b0;font-weight:500}td.n,th.n{text-align:right;font-variant-numeric
 .hintp{color:#ffc9b0;margin:14px 0 0;font-size:15px}
 .card.danger{border-color:rgba(255,120,110,.45)}
 .card p{margin:0 0 16px;color:var(--cream)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c3d4f;border:1px solid #ff7a66;padding:10px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#102f63;border:1px solid #ff7a66;padding:10px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:640px){.icons{grid-template-columns:repeat(3,1fr)}.prow input{width:110px}.dhead h1{font-size:32px}}
 </style>
@@ -281,9 +275,8 @@ th{color:#ffc9b0;font-weight:500}td.n,th.n{text-align:right;font-variant-numeric
   <div id="stage">
     <div id="animals"></div>
     <div id="particles"></div>
-    <div id="title"></div>
     <div id="mode"><span id="modeLabel">Game 1</span></div>
-    <div id="lead"><span class="lt"></span><div class="ltx"><b class="ln"></b><span class="lm"></span></div><i class="lbar"></i></div>
+    <div id="lead"><span class="lt"></span><span class="lm"></span><i class="lbar"></i></div>
     <div id="rows"></div>
   </div>
   <div id="hint">Press F or double-click for fullscreen</div>
@@ -341,11 +334,11 @@ th{color:#ffc9b0;font-weight:500}td.n,th.n{text-align:right;font-variant-numeric
 (function(){
 'use strict';
 const HOUSES=[
-  {id:'akila',name:'Akila',letter:'A',c:'#ff5a5f',d:'#8a1f2a'},
-  {id:'eder', name:'Eder', letter:'E',c:'#3ddc97',d:'#0f5c3d'},
-  {id:'isami',name:'Isami',letter:'I',c:'#ffa94d',d:'#6b3d0a'},
-  {id:'ora',  name:'Ora',  letter:'O',c:'#4d9bff',d:'#10366e'},
-  {id:'uzuri',name:'Uzuri',letter:'U',c:'#b388ff',d:'#3f1d7a'}
+  {id:'akila',name:'Akila',letter:'A',c:'#ed1c24',d:'#8a1f2a'},
+  {id:'eder', name:'Eder', letter:'E',c:'#42c028',d:'#0f5c3d'},
+  {id:'isami',name:'Isami',letter:'I',c:'#ff8b02',d:'#6b3d0a'},
+  {id:'ora',  name:'Ora',  letter:'O',c:'#00c9ff',d:'#10366e'},
+  {id:'uzuri',name:'Uzuri',letter:'U',c:'#b450d0',d:'#3f1d7a'}
 ];
 const KEY='ihmg.scoreboard.v2',OLD='ihmg.scoreboard.v1',MSG='ihmg.leadmsgs.v1';
 const blank=()=>({game:1,g1during:false,combined:false,scores:Object.fromEntries(HOUSES.map(h=>[h.id,[0,0]])),log:[],icons:{},iconPos:{},leadMsg:{}});
@@ -484,7 +477,7 @@ function buildRows(){
   const box=$('#rows');box.innerHTML='';
   HOUSES.forEach(h=>{
     const el=document.createElement('div');el.className='row';
-    el.innerHTML=`<div class="rank"></div><div class="tile" style="background:${h.c};color:${h.d};box-shadow:0 0 28px ${h.c}b0,0 0 6px ${h.c}80,inset 0 -6px 0 rgba(0,0,0,.12)"></div><div class="name">${h.name}</div><div class="track"><div class="bar" style="background:linear-gradient(90deg,${shade(h.c,-.04)},${shade(h.c,.16)});box-shadow:0 0 22px ${h.c}a0,0 0 6px ${h.c},inset 0 -5px 0 rgba(0,0,0,.12),inset 0 4px 0 rgba(255,255,255,.25)"></div></div>${crownSVG()}<div class="score">0</div>`;
+    el.innerHTML=`<div class="rank"></div><div class="tile" style="background:${h.c};color:${h.d};box-shadow:0 0 28px ${h.c}b0,0 0 6px ${h.c}80,inset 0 -6px 0 rgba(0,0,0,.12)"></div><div class="name">${h.name}</div><div class="track"><div class="bar" style="background:${h.c};box-shadow:0 0 22px ${h.c}a0,0 0 6px ${h.c},inset 0 -5px 0 rgba(0,0,0,.12),inset 0 4px 0 rgba(255,255,255,.25)"></div></div>${crownSVG()}<div class="score">0</div>`;
     box.appendChild(el);rowEls[h.id]=el;
   });
 }
@@ -518,7 +511,8 @@ function fxLead(id,tie){
   const list=[].concat((state.leadMsg&&state.leadMsg[id])||[]).map(t=>String(t).trim()).filter(Boolean);
   let m=`${h.name} takes the lead`;
   if(list.length&&!tie){const pool=list.length>1?list.filter(t=>t!==lastMsg[id]):list;m=pool[Math.floor(Math.random()*pool.length)];lastMsg[id]=m}
-  b.querySelector('.ln').textContent=h.name;b.querySelector('.lm').textContent=tie||m.replace(/\{house\}/gi,h.name);
+  const lm=b.querySelector('.lm');lm.textContent=tie||m.replace(/\{house\}/gi,h.name);
+  lm.style.fontSize='';if(lm.offsetWidth>1460)lm.style.fontSize=(68*1460/lm.offsetWidth)+'px';
   b.style.setProperty('--hc',h.c);clearTimeout(leadTimer);clearTimeout(leadTimer2);
   b.classList.remove('show','out');void b.offsetWidth;b.classList.add('show');
   const rw=rowEls[id];if(rw){const sh=document.createElement('div');sh.className='lsheen';rw.appendChild(sh);setTimeout(()=>sh.remove(),3200)}
@@ -572,11 +566,11 @@ function buildSea(){
 function renderSea(){
   const K=buildSea(),{kelp,grass,rock,branch,brain,fan,anemone,urchin,shell,sand,back,lip,sh,sw}=K;
   let s=`<defs>
-    <linearGradient id="sgBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e8f84"/><stop offset=".5" stop-color="#8a7b63"/><stop offset="1" stop-color="#4f4231"/></linearGradient>
+    <linearGradient id="sgBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8798"/><stop offset=".5" stop-color="#8a7b63"/><stop offset="1" stop-color="#4f4231"/></linearGradient>
     <linearGradient id="sgLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb184"/><stop offset=".35" stop-color="#a98a5f"/><stop offset="1" stop-color="#5d4830"/></linearGradient>
-    <linearGradient id="sgFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6577"/><stop offset="1" stop-color="#0a3445"/></linearGradient>
+    <linearGradient id="sgFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#215a96"/><stop offset="1" stop-color="#0d2c5c"/></linearGradient>
     <linearGradient id="vig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#021018" stop-opacity="0"/><stop offset="1" stop-color="#021018" stop-opacity=".42"/></linearGradient>
-    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a566a" stop-opacity="0"/><stop offset="1" stop-color="#0a566a" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#134a8e" stop-opacity="0"/><stop offset="1" stop-color="#134a8e" stop-opacity=".5"/></linearGradient>
     <filter id="bl2" x="-40%" y="-400%" width="180%" height="900%"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="bl" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="10"/></filter>
   </defs>`;
@@ -752,9 +746,9 @@ function buildAnimals(){
     P.appendChild(d);
   }
 }
-function buildTitle(){
+function buildShells(){
   const shell=`<svg class="shell" viewBox="0 0 60 52" aria-hidden="true"><path d="M30 50 L6 40 Q-3 14 30 3 Q63 14 54 40Z" fill="#ffd9c2"/><g stroke="#e9a283" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M30 48 V8M30 48 L14 14M30 48 L46 14M30 48 L7 30M30 48 L53 30"/></g><rect x="20" y="45" width="20" height="7" rx="3.5" fill="#e9a283"/></svg>`;
-  $('#title').innerHTML=`<span class="tt">${shell.replace('class="shell"','class="shell l"')}<span class="txt">IHMG <span class="sc">score</span>board</span>${shell}</span>`;
+  $('#lead').insertAdjacentHTML('beforeend',shell.replace('class="shell"','class="shell l"')+shell);
 }
 function fit(){
   const s=Math.min(innerWidth/1920,innerHeight/1080);
@@ -879,7 +873,7 @@ function render(){isDisplay?renderDisplay():renderDesk()}
 
 if(isDisplay){
   document.title='IHMG scoreboard';
-  buildRows();buildTitle();renderSea();buildAnimals();fit();render();
+  buildRows();buildShells();renderSea();buildAnimals();fit();render();
   addEventListener('resize',fit);
   const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
   addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')fs()});
