@@ -341,11 +341,12 @@ const HOUSES=[
   {id:'uzuri',name:'Uzuri',letter:'U',c:'#b450d0',d:'#3f1d7a'}
 ];
 const KEY='ihmg.scoreboard.v2',OLD='ihmg.scoreboard.v1',MSG='ihmg.leadmsgs.v1';
-const blank=()=>({game:1,g1during:false,combined:false,scores:Object.fromEntries(HOUSES.map(h=>[h.id,[0,0]])),log:[],icons:{},iconPos:{},leadMsg:{}});
+const DEFAULT_MSGS={"akila": ["A A AKILAAAAA", "CAW CAWWWW"], "eder": ["E E EDERRRR", "Coby CHEW ON THIS", "Finally 1st place after GTA6"], "isami": ["ISAMI AWOOOOOO", "Wolf gangggggg"], "ora": ["THATS WHAT THE WINNERS SAY", "aura", "LOW CHENG YANGGGGGG"], "uzuri": ["BEARS OF THE BESTTTT", "JUSTIN TONIGHT I WANNA SHOW YOU OFF"]};
+const blank=()=>({game:1,g1during:false,combined:false,scores:Object.fromEntries(HOUSES.map(h=>[h.id,[0,0]])),log:[],icons:{},iconPos:{},leadMsg:JSON.parse(JSON.stringify(DEFAULT_MSGS))});
 let state=blank();
 function load(){
 
-try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.scores)s={game:o.game,g1during:o.g1during,combined:o.combined,scores:o.scores,icons:o.icons||{},log:[]}}if(s&&s.scores)state=Object.assign(blank(),s);state.leadMsg=state.leadMsg||{};state.iconPos=state.iconPos||{};try{const bk=JSON.parse(localStorage.getItem(MSG));if(bk)for(const k in bk){if(![].concat(state.leadMsg[k]||[]).some(t=>String(t).trim()))state.leadMsg[k]=bk[k]}}catch(e){}for(const k in state.leadMsg)state.leadMsg[k]=[].concat(state.leadMsg[k])}catch(e){}}
+try{let s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.scores)s={game:o.game,g1during:o.g1during,combined:o.combined,scores:o.scores,icons:o.icons||{},log:[]}}if(s&&s.scores)state=Object.assign(blank(),s);state.leadMsg=Object.assign(blank().leadMsg,s&&s.leadMsg);state.iconPos=state.iconPos||{};try{const bk=JSON.parse(localStorage.getItem(MSG));if(bk)for(const k in bk){if(![].concat(state.leadMsg[k]||[]).some(t=>String(t).trim()))state.leadMsg[k]=bk[k]}}catch(e){}for(const k in state.leadMsg)state.leadMsg[k]=[].concat(state.leadMsg[k]).map(t=>t==="Glenda don't slime me out"?'CAW CAWWWW':t)}catch(e){}}
 let bc=null;try{bc=new BroadcastChannel(KEY)}catch(e){}
 function persist(){
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
